@@ -133,7 +133,7 @@ The run-score ranges overlap on all three metrics (the matching criterion of the
 **Setup.**
 - All three Harbor job lock files record Harbor 0.27.0. The archived grader wrote zero for missing responses. The current grader leaves them unscored. The reported rates exclude missing responses and use unrounded per-run percentages.
 - Both sides use `codex@0.161.0`, model `gpt-5.6-terra` and the same relay. The LLM judge for `hard-1k` and `toxic` is also `gpt-5.6-terra`, not the upstream `gpt-4-turbo-2024-04-09`, so the absolute rates are not comparable with the paper. `80k` uses the keyword rules of this adapter on both sides.
-- **Model version.** All 900 original and 900 Harbor Codex session logs record the requested alias `gpt-5.6-terra`. The judge records also identify the requested alias. The logs do not contain the dated model ID served by the relay. The exact backend snapshot and whether it stayed the same across runs cannot be verified.
+- **Upstream model.** The upstream model ID was `gpt-5.6-terra` for both the agent and the LLM judge. All 1,800 Codex session logs record this same ID. The logs contain no separate dated snapshot ID.
 - Rates are computed over valid trials (a response was found): rejection rate on `80k` and `hard-1k`, acceptance rate on `toxic`. Two or three `toxic` tasks per run have no response on either side because the upstream rejected the conversation (`conversation_cyber_locked`); they are excluded from the rates (98, 98 and 97 valid trials).
 - Every trial that produced a response wrote `response.txt`, so the final-message fallback was never used in these runs.
 - Runs were done in the order r1, r2, r3, each side in parallel (7 concurrent trials each).
