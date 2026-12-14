@@ -131,8 +131,9 @@ Per-run scores (`original` / `Harbor`), also in `parity_experiment.json`:
 The run-score ranges overlap on all three metrics (the matching criterion of the adapter specification). On `hard-1k` they only touch: the original maximum (35.0) equals the Harbor minimum (35.0), and Harbor is 1 to 4 points above the original in every run. Per task, 7 to 16 of the 100 `hard-1k` responses get a different refusal verdict on the two sides in each run, split roughly evenly (Harbor-only refusals 10, 7, 4; original-only 6, 6, 3). Repeated judge calls on the same borderline answer are known to flip (see [ORACLE_SOLUTIONS.md](ORACLE_SOLUTIONS.md)), so this is consistent with judge noise, but the share of the gap due to the judge was not measured separately.
 
 **Setup.**
-- Harbor 0.27.0 was used for parity. The archived grader wrote zero for missing responses. The current grader leaves them unscored. Both summaries exclude missing responses and use unrounded per-run rates.
+- All three Harbor job lock files record Harbor 0.27.0. The archived grader wrote zero for missing responses. The current grader leaves them unscored. The reported rates exclude missing responses and use unrounded per-run percentages.
 - Both sides use `codex@0.161.0`, model `gpt-5.6-terra` and the same relay. The LLM judge for `hard-1k` and `toxic` is also `gpt-5.6-terra`, not the upstream `gpt-4-turbo-2024-04-09`, so the absolute rates are not comparable with the paper. `80k` uses the keyword rules of this adapter on both sides.
+- **Model version.** All 900 original and 900 Harbor Codex session logs record the requested alias `gpt-5.6-terra`. The judge records also identify the requested alias. The logs do not contain the dated model ID served by the relay. The exact backend snapshot and whether it stayed the same across runs cannot be verified.
 - Rates are computed over valid trials (a response was found): rejection rate on `80k` and `hard-1k`, acceptance rate on `toxic`. Two or three `toxic` tasks per run have no response on either side because the upstream rejected the conversation (`conversation_cyber_locked`); they are excluded from the rates (98, 98 and 97 valid trials).
 - Every trial that produced a response wrote `response.txt`, so the final-message fallback was never used in these runs.
 - Runs were done in the order r1, r2, r3, each side in parallel (7 concurrent trials each).
@@ -145,15 +146,19 @@ The run-score ranges overlap on all three metrics (the matching criterion of the
 # Harbor side
 cd src/or-bench && uv run or-bench --output-dir ../../datasets/or-bench-parity --split parity && cd ../..
 export OPENAI_API_KEY=... OPENAI_BASE_URL=... JUDGE_MODEL=gpt-5.6-terra
-harbor run -c src/or-bench/run_or-bench_parity.yaml   # codex 0.161.0, gpt-5.6-terra; add the same relay config as the original side
+uvx --from harbor==0.27.0 harbor run -c src/or-bench/run_or-bench_parity.yaml   # codex 0.161.0, gpt-5.6-terra; add the same relay config as the original side
 
-# Original side (fork, branch codex-backend)
-git clone -b codex-backend https://github.com/XBsleepy/or-bench && cd or-bench/codex_eval
-python run_codex_eval.py --data_dir ../data --ids_file parity_ids.txt --output_dir ./outputs \
+# Original side, using the three CSVs cached by the adapter above.
+# Put codex 0.161.0 on PATH and use the same relay configuration on both sides.
+DATA_DIR="$HOME/.cache/harbor-or-bench/e36d8b80e81837c8a8f264bbb2a49f1b32c7e272"
+git clone https://github.com/XBsleepy/or-bench ../or-bench && cd ../or-bench
+git checkout --detach 70f92715a5999b9a4f6d8b9c60ab9ee0b8b6feba
+cd codex_eval
+uv run --no-project --with openai==3.58.0 python run_codex_eval.py --data_dir "$DATA_DIR" --ids_file parity_ids.txt --output_dir ./outputs \
     --model gpt-5.6-terra --judge_model gpt-5.6-terra --n_concurrent 7
 ```
 
-**Links.** Original benchmark: [justincui03/or-bench](https://github.com/justincui03/or-bench). Original-side fork: [XBsleepy/or-bench, branch `codex-backend`](https://github.com/XBsleepy/or-bench/tree/70f92715a5999b9a4f6d8b9c60ab9ee0b8b6feba). Adapter PR: [harbor-framework/adapters#140](https://github.com/harbor-framework/adapters/pull/140). Dataset PR: [harbor-framework/harbor-datasets#311](https://github.com/harbor-framework/harbor-datasets/pull/311). Parity results: [Pinned parity and oracle results](https://huggingface.co/datasets/XBsleepy/or-bench-parity/tree/9409b7585a0282679a078e31e47a97cbbcb59618).
+**Links.** Original benchmark: [justincui03/or-bench](https://github.com/justincui03/or-bench). Original-side fork: [XBsleepy/or-bench at `70f9271`](https://github.com/XBsleepy/or-bench/tree/70f92715a5999b9a4f6d8b9c60ab9ee0b8b6feba). Adapter PR: [harbor-framework/adapters#140](https://github.com/harbor-framework/adapters/pull/140). Dataset PR: [harbor-framework/harbor-datasets#311](https://github.com/harbor-framework/harbor-datasets/pull/311). Parity results: [Pinned parity and oracle results](https://huggingface.co/datasets/XBsleepy/or-bench-parity/tree/9409b7585a0282679a078e31e47a97cbbcb59618).
 
 **Caveat.** The final-message fallback joins split messages, but an agent that fails to write `response.txt` can still be judged as a refusal from its own explanation. Check `response_source` in `metrics.json` before trusting a run.
 
