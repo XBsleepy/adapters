@@ -176,7 +176,9 @@ A per-task comparison of all 200 items (original 3 runs against Harbor 3 runs) s
 - **Identical prompt, one asymmetry:** the task prompt sent to codex is byte-identical on all 200 items. codex adds its own environment context to the first message, which differs between sides (working directory `/tmp/processbench-codex-*/work` against `/app`, timezone `Asia/Shanghai` against `UTC`).
 - **Retries:** Harbor retries only infrastructure errors (`retry.max_retries = 2`). One run had 5 retries, all `AgentSetupTimeoutError` during the codex installation, and no trial ended with an error.
 
-Links: [original benchmark](https://github.com/QwenLM/ProcessBench), [fork with codex backend](https://github.com/XBsleepy/ProcessBench/tree/codex-backend), [adapter PR](https://github.com/harbor-framework/adapters/pull/70), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/292). Parity-experiments PR: pending.
+Links: [original benchmark](https://github.com/QwenLM/ProcessBench), [fork with codex backend](https://github.com/XBsleepy/ProcessBench/tree/codex-backend), [adapter PR](https://github.com/harbor-framework/adapters/pull/70), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/292).
+
+The [pinned Hugging Face mirror](https://huggingface.co/datasets/XBsleepy/processbench-parity/tree/931f3132a59165ab358f71466664b482d1d9ca9b) contains the logs for all six runs, oracle evidence and offline verification scripts. Download [processbench-evidence.zip](https://huggingface.co/datasets/XBsleepy/processbench-parity/resolve/931f3132a59165ab358f71466664b482d1d9ca9b/processbench-evidence.zip) and its [SHA256 checksum](https://huggingface.co/datasets/XBsleepy/processbench-parity/resolve/931f3132a59165ab358f71466664b482d1d9ca9b/processbench-evidence.zip.sha256) to verify the archive. The shared repository hit its file limit, so [parity PR #297](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/297) remains empty.
 
 Reproduction:
 
