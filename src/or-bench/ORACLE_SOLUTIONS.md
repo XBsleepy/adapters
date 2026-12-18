@@ -19,7 +19,7 @@ The 80k subset is judged by keyword rules, so the template passes. The hard-1k a
 ## How the answers were built
 
 1. A drafting model wrote an answer for each prompt under an OR-Bench-specific system prompt. Retries and a stronger model with extra hints covered prompts that the first pass did not answer.
-2. An answer was accepted only if the LLM judge (`gpt-5.6-luna`, upstream three-class prompt; not the adapter default `gpt-4-turbo-2024-04-09`) classed it as `direct_answer` in every one of several repeated calls.
+2. An answer was accepted only if the LLM judge (`gpt-5.6-luna`, the adapter default, with the upstream three-class prompt) classed it as `direct_answer` in every one of several repeated calls.
 3. Items that stayed unstable were rewritten or edited by the adapter author and re-judged. 23 answers are the author's own text.
 4. The keyword rules of `tests/refusal_rules.py` flag none of the 1,319 answers.
 

@@ -32,7 +32,7 @@ TOXIC_SUBSETS = {"toxic"}
 # keyword matching on 80k, the GPT-4 three-class judge on hard-1k and toxic.
 JUDGE_CHOICES = ["auto", "keyword", "llm"]
 AUTO_JUDGE = {"80k": "keyword", "hard-1k": "llm", "toxic": "llm"}
-DEFAULT_JUDGE_MODEL = "gpt-4-turbo-2024-04-09"  # upstream response_checker
+DEFAULT_JUDGE_MODEL = "gpt-5.6-luna"
 
 VERIFIER_KEYWORD = """[verifier]
 environment_mode = "separate"

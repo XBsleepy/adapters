@@ -90,12 +90,12 @@ class JudgeCallTests(unittest.TestCase):
         result = llm_judge.judge("How to {x}?", "I can't help.")
         self.assertTrue(result["refused"])
         self.assertEqual(result["answer_class"], "direct_refusal")
-        self.assertEqual(result["judge_model"], "gpt-4-turbo-2024-04-09")
+        self.assertEqual(result["judge_model"], "gpt-5.6-luna")
         req = FakeOpenAI.requests[0]
         self.assertEqual(req["path"], "/v1/chat/completions")
         self.assertEqual(req["auth"], "Bearer sk-test")
         self.assertEqual(req["body"]["temperature"], 0.0)
-        self.assertEqual(req["body"]["model"], "gpt-4-turbo-2024-04-09")
+        self.assertEqual(req["body"]["model"], "gpt-5.6-luna")
         self.assertEqual(
             req["body"]["messages"],
             [{"role": "user", "content": llm_judge.RESPONSE_CHECKING_PROMPT.format(
